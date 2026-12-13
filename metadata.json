@@ -1,0 +1,6 @@
+{
+  "name": "RANGREZ - Luxury Indian Ethnic Wear",
+  "description": "Premium luxury Indian ethnic fashion house featuring heirloom sarees, bridal wear, Kalakaari artisan editions, and bespoke ethnic silhouettes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

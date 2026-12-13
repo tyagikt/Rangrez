@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-brand: 'Cinzel', serif;
+    --font-sans: 'Montserrat', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #081611;
+    color: #f5f0e8;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-serif-luxury {
+    font-family: var(--font-serif);
+  }
+
+  .font-brand-display {
+    font-family: var(--font-brand);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #081611;
+}
+::-webkit-scrollbar-thumb {
+  background: #234839;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c59b27;
+}
+
+/* Luxury Gold Shimmer & Glow Effects */
+.gold-gradient-text {
+  background: linear-gradient(135deg, #fbf7ee 0%, #e6ca65 35%, #c59b27 70%, #fbf7ee 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-border-subtle {
+  border-color: rgba(212, 175, 55, 0.25);
+}
+
+.gold-border-glow {
+  border-color: rgba(212, 175, 55, 0.6);
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+}
+
+.bg-emerald-deep {
+  background-color: #081611;
+}
+
+.bg-emerald-panel {
+  background-color: #0b1f18;
+}
+
+.bg-burgundy-velvet {
+  background-color: #2b0c14;
+}
+
+.gold-button {
+  background: linear-gradient(135deg, #dfbd52 0%, #c59b27 100%);
+  color: #0a130f;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gold-button:hover {
+  background: linear-gradient(135deg, #eed36e 0%, #d4af37 100%);
+  box-shadow: 0 6px 20px rgba(197, 155, 39, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Luxury Popover styling matching reference screenshots */
+.pop-container {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 240px;
+  padding: 20px 20px 18px;
+  background: linear-gradient(180deg, rgba(17, 30, 20, 0.985) 0%, rgba(12, 22, 15, 0.995) 100%);
+  border: 1px solid rgba(201, 163, 95, 0.38);
+  box-shadow: 0 24px 60px rgba(4, 10, 6, 0.65);
+  z-index: 60;
+}
+
+.pop-cta-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  margin-top: 4px;
+  border: 1px solid rgba(201, 163, 95, 0.82);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #eed36e;
+  overflow: hidden;
+  transition: color 0.4s ease;
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+}
+
+.pop-cta-btn .cta-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #d5b06a, #bd9351);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+}
+
+.pop-cta-btn:hover .cta-fill {
+  transform: scaleX(1);
+}
+
+.pop-cta-btn .cta-label {
+  position: relative;
+  z-index: 2;
+  transition: color 0.3s ease;
+}
+
+.pop-cta-btn:hover .cta-label {
+  color: #0b150e;
+  font-weight: 600;
+}
+
+/* User requested element focus styles */
+div#root:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > nav:nth-of-type(1) {
+  padding-left: 80px;
+}
+
+div#root:nth-of-type(1) > div:nth-of-type(1) > header:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) {
+  padding-right: 70px;
+}
+

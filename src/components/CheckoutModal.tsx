@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, CheckCircle, Shield, CreditCard, Smartphone, Truck, Sparkles } from 'lucide-react';
-import { CartItem, FORMAT_INR } from '../types';
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
+import { X, CheckCircle, CreditCard, Smartphone, Truck, Loader2, AlertCircle } from 'lucide-react';
+import { CartItem, UserOrder, FORMAT_INR } from '../types';
 
 interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
-  onOrderSuccess: (orderData: any) => void;
+  onOrderSuccess: (orderData: UserOrder) => void;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
@@ -17,6 +17,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onOrderSuccess,
 }) => {
   const [step, setStep] = useState<'details' | 'success'>('details');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     fullName: 'Maharani Gayatri Singh',
     phone: '+91 98200 12345',
@@ -31,27 +33,95 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   });
 
   const [orderNumber, setOrderNumber] = useState('');
+  const [confirmedTotal, setConfirmedTotal] = useState(0);
+
+  useEffect(() => {
+    if (isOpen) {
+      setStep('details');
+      setSubmitError(null);
+      setIsSubmitting(false);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const total = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newOrderNum = `RG-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderNumber(newOrderNum);
-    
-    const orderData = {
-      id: newOrderNum,
-      date: new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }),
-      items: [...items],
-      total,
-      status: 'In Weaver Workshop',
-      trackingNumber: `RANGREZ-COURIER-${Math.floor(100000 + Math.random() * 900000)}`,
-    };
+    if (isSubmitting) return;
 
-    onOrderSuccess(orderData);
-    setStep('success');
+    if (items.length === 0) {
+      setSubmitError('Your bag is empty. Add at least one piece before confirming an order.');
+      return;
+    }
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullName: formData.fullName,
+          phone: formData.phone,
+          email: formData.email,
+          address: formData.address,
+          city: formData.city,
+          state: formData.state,
+          pincode: formData.pincode,
+          occasionDate: formData.occasionDate,
+          specialNotes: formData.specialNotes,
+          paymentMethod: formData.paymentMethod,
+          items: items.map((item) => ({
+            productId: item.product.id,
+            productName: item.product.name,
+            unitPrice: item.product.price,
+            quantity: item.quantity,
+            selectedBlouseStyle: item.selectedBlouseStyle,
+            blouseSize: item.blouseSize,
+            giftWrap: Boolean(item.giftWrap),
+          })),
+        }),
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setSubmitError(
+          typeof result.error === 'string'
+            ? result.error
+            : 'Unable to save your order right now. Please try again.'
+        );
+        setIsSubmitting(false);
+        return;
+      }
+
+      const confirmedOrderNumber = String(result.orderNumber || '');
+      const finalTotal = typeof result.totalAmount === 'number' ? result.totalAmount : total;
+
+      setOrderNumber(confirmedOrderNumber);
+      setConfirmedTotal(finalTotal);
+
+      const orderData: UserOrder = {
+        id: confirmedOrderNumber,
+        date: new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }),
+        items: [...items],
+        total: finalTotal,
+        status: 'In Weaver Workshop',
+        trackingNumber: String(result.trackingNumber || ''),
+      };
+
+      onOrderSuccess(orderData);
+      setStep('success');
+    } catch {
+      setSubmitError('Network error while saving your order. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -96,6 +166,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 Your order is reserved directly with master weavers in Varanasi and Jaipur.
               </p>
             </div>
+
+            {submitError && (
+              <div
+                role="alert"
+                className="mb-4 p-3 bg-[#2a1215] border border-[#e05252]/50 text-[#f8d7da] text-xs flex items-start gap-2.5"
+              >
+                <AlertCircle className="w-4 h-4 text-[#f07178] shrink-0 mt-0.5" />
+                <span>{submitError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -257,12 +337,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
                 </div>
                 <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={isSubmitting ? undefined : { scale: 1.03 }}
+                  whileTap={isSubmitting ? undefined : { scale: 0.97 }}
                   type="submit"
-                  className="px-6 py-3 bg-[#c59b27] hover:bg-[#d4af37] text-[#081611] font-sans font-bold text-xs tracking-[0.2em] uppercase transition-all shadow-[0_4px_18px_rgba(197,155,39,0.35)] cursor-pointer"
+                  disabled={isSubmitting}
+                  className="px-6 py-3 bg-[#c59b27] hover:bg-[#d4af37] disabled:opacity-60 disabled:cursor-not-allowed text-[#081611] font-sans font-bold text-xs tracking-[0.2em] uppercase transition-all shadow-[0_4px_18px_rgba(197,155,39,0.35)] cursor-pointer inline-flex items-center gap-2"
                 >
-                  Confirm & Reserve
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Reserving...
+                    </>
+                  ) : (
+                    'Confirm & Reserve'
+                  )}
                 </motion.button>
               </div>
 
@@ -300,7 +388,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-[#a09482]">Total Amount:</span>
-                <span className="text-[#eed36e] font-serif font-bold">{FORMAT_INR(total)}</span>
+                <span className="text-[#eed36e] font-serif font-bold">{FORMAT_INR(confirmedTotal)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#a09482]">Status:</span>
